@@ -5,6 +5,9 @@ on:
     tags:
       - "v*" # Triggers on version tags like v1.0.0, v2.1.0, etc.
 
+permissions:
+  contents: write # Required to create the GitHub release
+
 jobs:
   build-and-release:
     runs-on: macos-latest
