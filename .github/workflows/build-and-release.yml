@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Release notes need the full history
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -48,6 +50,36 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
+      - name: Generate Release Notes
+        run: |
+          # List every commit since the previous version tag
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match "v*" "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          {
+            echo "## What's Changed"
+            echo
+            echo "🚀 **New Release: ${GITHUB_REF_NAME#v}**"
+            echo
+            echo "### Changes"
+            echo
+            git log --no-merges --pretty="- %s" "${PREVIOUS_TAG:+$PREVIOUS_TAG..}$GITHUB_REF_NAME" | awk '!seen[$0]++'
+            echo
+            echo "### Downloads"
+            echo
+            echo "- **macOS**: Download the \`.dmg\` file below"
+            echo
+            echo "### Installation"
+            echo
+            echo "1. Download the DMG file"
+            echo "2. Open the DMG file"
+            echo "3. Drag the app to your Applications folder"
+            echo
+            echo "---"
+            if [ -n "$PREVIOUS_TAG" ]; then
+              echo
+              echo "**Full Changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$PREVIOUS_TAG...$GITHUB_REF_NAME"
+            fi
+          } > release-notes.md
+
       - name: Create Release and Upload DMG
         uses: softprops/action-gh-release@v2
         with:
@@ -57,22 +89,7 @@ jobs:
           name:
             Release ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}',
             steps.get_version.outputs.version) }}
-          body: |
-            ## What's Changed
-
-            🚀 **New Release: ${{ steps.get_version.outputs.version }}**
-
-            ### Downloads
-            - **macOS**: Download the `.dmg` file below
-
-            ### Installation
-            1. Download the DMG file
-            2. Open the DMG file
-            3. Drag the app to your Applications folder
-
-            ---
-
-            **Full Changelog**: https://github.com/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.sha }}
+          body_path: release-notes.md
           files: ${{ steps.find_dmg.outputs.dmg_path }}
           draft: false
           prerelease:
