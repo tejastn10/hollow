@@ -48,7 +48,7 @@
 		"styled-components": "^6.5.3"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.5.12",
+		"@biomejs/biome": "^2.6.12",
 		"@commitlint/cli": "^21.2.2",
 		"@commitlint/config-conventional": "^21.2.2",
 		"@electron-toolkit/tsconfig": "^2.0.0",
@@ -65,5 +65,11 @@
 		"react-dom": "^19.2.8",
 		"typescript": "^7.0.2",
 		"vite": "^7.3.1"
+	},
+	"overrides": {
+		"minimatch@^9.0.0": "^11.0.27",
+		"minimatch@^10.0.0": "^11.0.27",
+		"semver@^7.0.0": "^7.8.6",
+		"tar": "^8.2.1"
 	}
 }
