@@ -81,7 +81,7 @@ jobs:
           } > release-notes.md
 
       - name: Create Release and Upload DMG
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name:
             ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}',
